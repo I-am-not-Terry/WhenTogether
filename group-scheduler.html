@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhenTogether · 小组时间安排</title>
+<style>
+  :root {
+    --primary: #ef4444;
+    --primary-dark: #4f46e5;
+    --primary-light: #eef2ff;
+    --primary-glow: rgba(99, 102, 241, 0.18);
+    --success: #10b981;
+    --success-soft: #d1fae5;
+    --warning: #f59e0b;
+    --danger: #0f0303;
+    --gold: #facc15;
+    --bg-grad: radial-gradient(circle at 20% 0%, #ede9fe 0%, transparent 45%),
+               radial-gradient(circle at 80% 100%, #dbeafe 0%, transparent 50%),
+               linear-gradient(180deg, #fafbff 0%, #f1f5f9 100%);
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 16px 48px rgba(99, 102, 241, 0.12);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-lg: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "SF Pro Text", "Segoe UI", sans-serif;
+    background: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  input, select, textarea { font-family: inherit; font-size: 14px; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- Layout ---------- */
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+  .centered-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+  }
+
+  /* ---------- Brand / Logo ---------- */
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 8px 24px var(--primary-glow);
+  }
+  .brand-name {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .brand-tagline {
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(226, 232, 240, 0.6);
+  }
+  .card.lg { padding: 36px; max-width: 540px; width: 100%; }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+
+  /* ---------- Typography ---------- */
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+  h2 { font-size: 18px; font-weight: 600; }
+  h3 { font-size: 15px; font-weight: 600; }
+  .subtitle { color: var(--text-muted); margin-bottom: 24px; }
+  .muted { color: var(--text-muted); font-size: 13px; }
+
+  /* ---------- Form ---------- */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .input, .select, .textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: white;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    color: var(--text);
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+  .textarea { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > .field { flex: 1; min-width: 130px; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    box-shadow: 0 4px 14px var(--primary-glow);
+  }
+  .btn.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px var(--primary-glow); }
+  .btn.secondary {
+    background: white;
+    color: var(--primary);
+    border: 1.5px solid var(--border);
+  }
+  .btn.secondary:hover { border-color: var(--primary); background: var(--primary-light); }
+  .btn.ghost { color: var(--text-muted); padding: 8px 12px; }
+  .btn.ghost:hover { color: var(--text); background: rgba(15, 23, 42, 0.04); }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { background: #fef2f2; }
+  .btn.lg { padding: 12px 22px; font-size: 15px; width: 100%; }
+  .link {
+    color: var(--primary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 4px 8px;
+  }
+  .link:hover { text-decoration: underline; }
+
+  /* ---------- Helper boxes ---------- */
+  .helper-box {
+    background: linear-gradient(135deg, var(--primary-light), #fafaff);
+    border: 1px solid #e0e7ff;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+    color: #3730a3;
+  }
+  .helper-box strong { color: #1e1b4b; }
+  .helper-box code { background: rgba(99, 102, 241, 0.1); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+
+  /* ---------- Landing ---------- */
+  .hero {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .hero .logo { width: 64px; height: 64px; font-size: 30px; border-radius: 18px; }
+  .hero-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .hero-name {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 40%, #ec4899 80%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1;
+  }
+  .hero h1 { font-size: 36px; margin-bottom: 8px; }
+  .hero h1 .grad {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (max-width: 640px) {
+    .hero-name { font-size: 32px; }
+    .hero .logo { width: 52px; height: 52px; font-size: 26px; }
+  }
+  .hero p { color: var(--text-muted); font-size: 15px; }
+
+  .two-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .action-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(226, 232, 240, 0.6);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .action-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .action-card .icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+  .action-card h2 { margin-bottom: 4px; }
+  .action-card .muted { margin-bottom: 18px; }
+  .footer-link { text-align: center; margin-top: 24px; }
+
+  .code-input {
+    font-family: ui-monospace, monospace;
+    font-size: 22px !important;
+    letter-spacing: 0.3em;
+    text-align: center;
+    padding: 14px !important;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ---------- Room top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 16px;
+    border: 1px solid rgba(226, 232, 240, 0.6);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .topbar-left .logo { width: 38px; height: 38px; font-size: 18px; border-radius: 10px; }
+  .group-name { font-weight: 600; font-size: 16px; }
+  .group-meta { color: var(--text-muted); font-size: 12px; }
+  .topbar-center {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #f5f3ff, #fef3c7);
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px dashed #c4b5fd;
+  }
+  .topbar-center .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .room-code {
+    font-family: ui-monospace, monospace;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--primary-dark);
+  }
+  .topbar-right { display: flex; gap: 8px; align-items: center; }
+
+  .badge {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge.success { background: var(--success-soft); color: #047857; }
+
+  /* ---------- Member chips ---------- */
+  .members-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .member-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+  .member-chip .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  .member-chip.me {
+    background: var(--primary-light);
+    border-color: #c7d2fe;
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+
+  /* ---------- Sections ---------- */
+  .section-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  @media (min-width: 1080px) {
+    .section-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .section-head h2 { display: flex; align-items: center; gap: 8px; }
+  .section-num {
+    width: 24px; height: 24px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* ---------- Grid ---------- */
+  .grid-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius-sm);
+  }
+  table.timegrid {
+    border-collapse: separate;
+    border-spacing: 3px;
+    user-select: none;
+  }
+  .timegrid th, .timegrid td { padding: 0; font-weight: normal; }
+  .timegrid td.hour-label {
+    width: 56px;
+    text-align: right;
+    padding-right: 10px;
+    color: var(--text-light);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timegrid th.date-label {
+    min-width: 60px;
+    padding: 6px 4px;
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .timegrid th.date-label .weekday {
+    color: var(--text-light);
+    font-size: 10px;
+    display: block;
+    margin-top: 2px;
+  }
+  .timegrid th.date-label.weekend { color: var(--primary-dark); }
+  .slot {
+    width: 60px;
+    height: 30px;
+    background: #f1f5f9;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 30px;
+    font-size: 11px;
+    color: var(--text-light);
+    transition: background 0.08s, transform 0.08s;
+    position: relative;
+  }
+  .slot:hover { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .slot.selected {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+  }
+
+  /* heatmap */
+  .heat-0 { background: #f1f5f9; color: transparent; }
+  .heat-1 { background: #dbeafe; color: #1e40af; font-weight: 500; }
+  .heat-2 { background: #bfdbfe; color: #1e3a8a; font-weight: 500; }
+  .heat-3 { background: #93c5fd; color: white; font-weight: 600; }
+  .heat-4 { background: #60a5fa; color: white; font-weight: 600; }
+  .heat-5 { background: #3b82f6; color: white; font-weight: 700; }
+  .heat-full {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 0 0 2px var(--gold) inset, 0 2px 8px rgba(245, 158, 11, 0.4);
+  }
+
+  .legend {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+  .legend .swatch {
+    display: inline-block;
+    width: 16px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* ---------- Summary ---------- */
+  .summary {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border: 1px solid #fde68a;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-top: 20px;
+  }
+  .summary h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: #78350f; }
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px dashed rgba(245, 158, 11, 0.25);
+    font-size: 14px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .summary-item:last-child { border-bottom: none; }
+  .summary-item .when { font-weight: 600; color: var(--text); }
+  .summary-item .who { color: var(--text-muted); font-size: 12px; }
+  .summary-item .duration {
+    background: white;
+    color: #b45309;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(15, 23, 42, 0.92);
+    color: white;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s, opacity 0.3s;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* ---------- Sync indicator ---------- */
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--success-soft);
+    color: #047857;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .sync-pill .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s infinite;
+  }
+  .sync-pill.paused {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .sync-pill.paused .dot {
+    background: var(--warning);
+    animation: none;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 50;
+    padding: 20px;
+  }
+  .modal {
+    background: white;
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal h3 { margin-bottom: 16px; font-size: 18px; }
+
+  /* ---------- Empty / loading ---------- */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-light);
+  }
+  .empty .emoji { font-size: 32px; margin-bottom: 8px; }
+
+  /* ---------- Mobile tweaks ---------- */
+  @media (max-width: 640px) {
+    .page { padding: 16px 12px 40px; }
+    .topbar { padding: 14px; }
+    .topbar-center { width: 100%; justify-content: center; }
+    .room-code { font-size: 16px; }
+    .hero h1 { font-size: 28px; }
+    .card.lg { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, get, remove, child } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
+
+const EMBEDDED_FIREBASE_CONFIG = true;  // Firebase 配置已内嵌
+const KEY_FB_CONFIG = 'gs-firebase-config';
+const KEY_MEMBER_ID = 'gs-member-id';
+const KEY_LAST_ROOM = 'gs-last-room';
+const KEY_NAME = 'gs-name';
+
+let fbApp = null;
+let db = null;
+let unsubscribe = null;
+let saveTimer = null;
+
+const state = {
+  firebaseConfig: {
+  apiKey: "AIzaSyAP4b4pIbI3JODEb1Jt6bPiEsisFHqJcQo",
+  authDomain: "discussion-time-collection.firebaseapp.com",
+  databaseURL: "https://discussion-time-collection-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "discussion-time-collection",
+  storageBucket: "discussion-time-collection.firebasestorage.app",
+  messagingSenderId: "993401350207",
+  appId: "1:993401350207:web:4d07228f2717753411308a"
+},
+  screen: 'setup',
+  roomCode: null,
+  isCreator: false,
+  memberId: null,
+  memberName: '',
+  config: null,
+  members: {},
+  mySlots: new Set(),
+  syncPaused: false,
+};
+
+// ---------- Helpers ----------
+function $(id) { return document.getElementById(id); }
+function el(tag, attrs = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (v != null) e.setAttribute(k, v);
+  }
+  for (const c of children.flat()) {
+    if (c == null || c === false) continue;
+    e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  return e;
+}
+function toast(msg, ms = 2000) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), ms);
+}
+function getMemberId() {
+  let id = localStorage.getItem(KEY_MEMBER_ID);
+  if (!id) {
+    id = 'm_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    localStorage.setItem(KEY_MEMBER_ID, id);
+  }
+  return id;
+}
+function genRoomCode() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+function toISO(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function getDates(start, end) {
+  if (!start || !end) return [];
+  const s = new Date(start + 'T00:00:00');
+  const e = new Date(end + 'T00:00:00');
+  if (isNaN(s) || isNaN(e) || e < s) return [];
+  const out = [];
+  for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) out.push(toISO(d));
+  return out;
+}
+function getHours(start, end) {
+  const out = [];
+  for (let h = start; h < end; h++) out.push(h);
+  return out;
+}
+function slotKey(d, h) { return `${d}_${String(h).padStart(2, '0')}`; }
+function fmtHour(h) { return h === 24 ? '24:00' : `${String(h).padStart(2, '0')}:00`; }
+function fmtDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+function fmtWeekday(iso) {
+  return ['周日','周一','周二','周三','周四','周五','周六'][new Date(iso + 'T00:00:00').getDay()];
+}
+function isWeekend(iso) {
+  const day = new Date(iso + 'T00:00:00').getDay();
+  return day === 0 || day === 6;
+}
+function setsEqual(a, b) {
+  if (a.size !== b.size) return false;
+  for (const x of a) if (!b.has(x)) return false;
+  return true;
+}
+
+// ---------- Firebase ----------
+function initFirebase() {
+  fbApp = initializeApp(state.firebaseConfig);
+  db = getDatabase(fbApp);
+}
+
+async function createRoom(config) {
+  let code, exists = true, attempts = 0;
+  while (exists && attempts < 8) {
+    code = genRoomCode();
+    const snap = await get(child(ref(db), `rooms/${code}/config`));
+    exists = snap.exists();
+    attempts++;
+  }
+  if (exists) throw new Error('生成房间码失败，请重试');
+  await set(ref(db, `rooms/${code}/config`), {
+    ...config,
+    createdAt: Date.now(),
+    creatorId: state.memberId,
+  });
+  return code;
+}
+
+async function joinRoom(code) {
+  const snap = await get(child(ref(db), `rooms/${code}/config`));
+  if (!snap.exists()) throw new Error('房间不存在，请检查房间码');
+  return snap.val();
+}
+
+function listenRoom(code) {
+  if (unsubscribe) unsubscribe();
+  const r = ref(db, `rooms/${code}`);
+  unsubscribe = onValue(r, snap => {
+    const data = snap.val() || {};
+    const isFirstLoad = !state.config;
+    state.config = data.config || null;
+    state.members = data.members || {};
+    if (state.config && state.config.creatorId === state.memberId) state.isCreator = true;
+    const me = state.members[state.memberId];
+    let mySlotsChanged = false;
+    if (me) {
+      const newSlots = new Set(Object.keys(me.slots || {}));
+      if (!setsEqual(newSlots, state.mySlots)) {
+        state.mySlots = newSlots;
+        mySlotsChanged = true;
+      }
+    }
+    if (isFirstLoad || state.screen !== 'room' || !$('view-grid')) {
+      renderRoom();
+    } else {
+      updateRoomDynamic(mySlotsChanged);
+    }
+  }, err => {
+    alert('同步失败：' + err.message + '\n请检查 Firebase 数据库规则。');
+  });
+}
+
+function updateRoomDynamic(mySlotsChanged) {
+  updateMembersBar();
+  renderViewGrid();
+  renderSummary();
+  if (mySlotsChanged) refreshFillGridSelection();
+}
+
+function updateMembersBar() {
+  const bar = $('members-bar');
+  if (!bar) return;
+  const memberCount = Object.keys(state.members).length;
+  const expected = (state.config && state.config.expectedMembers) || memberCount;
+  bar.innerHTML = '';
+  bar.appendChild(el('span', { class: 'badge' }, `${memberCount} / ${expected} 人已加入`));
+  for (const [id, m] of Object.entries(state.members)) {
+    bar.appendChild(el('span', { class: 'member-chip' + (id === state.memberId ? ' me' : '') },
+      el('span', { class: 'dot' }),
+      m.name + (id === state.memberId ? ' (我)' : ''),
+    ));
+  }
+}
+
+function refreshFillGridSelection() {
+  const grid = $('fill-grid');
+  if (!grid) return;
+  grid.querySelectorAll('.slot').forEach(cell => {
+    const k = cell.dataset.key;
+    if (!k) return;
+    if (state.mySlots.has(k)) cell.classList.add('selected');
+    else cell.classList.remove('selected');
+  });
+}
+
+function updateSyncIndicator() {
+  const pill = $('sync-pill');
+  if (!pill) return;
+  pill.innerHTML = '';
+  if (state.syncPaused) {
+    pill.className = 'sync-pill paused';
+    pill.appendChild(el('span', { class: 'dot' }));
+    pill.appendChild(document.createTextNode(' 同步已暂停'));
+  } else {
+    pill.className = 'sync-pill';
+    pill.appendChild(el('span', { class: 'dot' }));
+    pill.appendChild(document.createTextNode(' 实时同步'));
+  }
+  const btn = $('sync-toggle');
+  if (btn) {
+    btn.innerHTML = '';
+    btn.appendChild(document.createTextNode(state.syncPaused ? '▶ 恢复同步' : '⏸ 暂停同步'));
+  }
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveMyData, 300);
+}
+
+async function saveMyData() {
+  if (state.syncPaused) return;
+  if (!state.roomCode || !state.memberName) return;
+  const slotsObj = {};
+  for (const k of state.mySlots) slotsObj[k] = true;
+  try {
+    await set(ref(db, `rooms/${state.roomCode}/members/${state.memberId}`), {
+      name: state.memberName,
+      slots: slotsObj,
+      updatedAt: Date.now(),
+    });
+  } catch (e) {
+    toast('保存失败：' + e.message);
+  }
+}
+
+function pauseSync() {
+  if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+  state.syncPaused = true;
+  updateSyncIndicator();
+  toast('已暂停同步 · 你的修改不会上传，也不会接收他人更新');
+}
+
+function resumeSync() {
+  state.syncPaused = false;
+  updateSyncIndicator();
+  saveMyData();
+  if (state.roomCode) listenRoom(state.roomCode);
+  toast('已恢复同步');
+}
+
+function leaveRoom() {
+  if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+  state.roomCode = null;
+  state.config = null;
+  state.members = {};
+  state.mySlots = new Set();
+  state.isCreator = false;
+  localStorage.removeItem(KEY_LAST_ROOM);
+  state.screen = 'landing';
+  render();
+}
+
+async function deleteRoom() {
+  if (!state.isCreator || !state.roomCode) return;
+  if (!confirm(`确定解散房间「${state.config.groupName}」吗？所有数据将被删除，此操作不可撤销。`)) return;
+  await remove(ref(db, `rooms/${state.roomCode}`));
+  leaveRoom();
+}
+
+// ---------- Rendering ----------
+function render() {
+  const root = $('app');
+  root.innerHTML = '';
+  if (state.screen === 'setup') renderSetup();
+  else if (state.screen === 'landing') renderLanding();
+  else if (state.screen === 'room') renderRoom();
+}
+
+function renderSetup() {
+  const root = $('app');
+  root.appendChild(el('div', { class: 'centered-page' },
+    el('div', { class: 'card lg' },
+      el('div', { class: 'brand-row', style: { marginBottom: '20px' } },
+        el('div', { class: 'logo' }, '🗓️'),
+        el('div', {},
+          el('div', { class: 'brand-name' }, 'WhenTogether'),
+          el('div', { class: 'brand-tagline' }, '小组时间安排'),
+        ),
+      ),
+      el('h1', {}, '使用介绍'),
+      el('p', { class: 'subtitle' }, '把你 Firebase 项目的配置粘贴在下方'),
+      el('div', { class: 'helper-box', html: `
+        <strong>📖 简要步骤：</strong><br>
+        ① 访问 <a href="https://console.firebase.google.com" target="_blank">Firebase 控制台</a> 新建项目<br>
+        ② 启用 <code>Realtime Database</code>（测试模式）<br>
+        ③ 项目设置 → 应用 → 添加 Web 应用 → 复制 firebaseConfig
+      ` }),
+      el('div', { class: 'field' },
+        el('label', {}, 'firebaseConfig 内容'),
+        el('textarea', {
+          id: 'fb-config-input',
+          class: 'textarea',
+          rows: 11,
+          placeholder: '粘贴形如：\n{\n  "apiKey": "...",\n  "authDomain": "...",\n  "databaseURL": "https://....firebaseio.com",\n  "projectId": "...",\n  ...\n}',
+        }),
+      ),
+      el('button', { class: 'btn primary lg', onclick: handleSaveConfig }, '保存并开始 →'),
+    ),
+  ));
+}
+
+function handleSaveConfig() {
+  const txt = $('fb-config-input').value.trim();
+  if (!txt) return alert('请粘贴 Firebase 配置');
+  let cfg;
+  try {
+    cfg = (new Function('return (' + txt.replace(/^const\s+\w+\s*=\s*/, '').replace(/;?\s*$/, '') + ')'))();
+  } catch (e) {
+    return alert('解析失败：请确保粘贴的是 { ... } 形式的对象\n\n' + e.message);
+  }
+  if (!cfg || typeof cfg !== 'object') return alert('配置必须是一个对象');
+  if (!cfg.apiKey) return alert('缺少 apiKey');
+  if (!cfg.databaseURL) return alert('缺少 databaseURL —— 你可能还没启用 Realtime Database。\n请到 Firebase 控制台 Build → Realtime Database 创建。');
+  state.firebaseConfig = cfg;
+  localStorage.setItem(KEY_FB_CONFIG, JSON.stringify(cfg));
+  try { initFirebase(); } catch (e) { return alert('Firebase 初始化失败：' + e.message); }
+  state.screen = 'landing';
+  render();
+}
+
+function renderLanding() {
+  const root = $('app');
+  root.appendChild(el('div', { class: 'page' },
+    el('div', { class: 'hero' },
+      el('div', { class: 'hero-brand' },
+        el('div', { class: 'logo' }, '🗓️'),
+        el('div', { class: 'hero-name' }, 'WhenTogether'),
+      ),
+      el('h1', { html: '小组时间，<span class="grad">一目了然</span>' }),
+      el('p', {}, '组长创建房间 → 把 6 位码发给组员 → 实时看到大家都有空的时段'),
+    ),
+    el('div', { class: 'two-cards' },
+      // CREATE
+      el('div', { class: 'action-card' },
+        el('div', { class: 'icon' }, '🏠︎'),
+        el('h2', {}, '创建新房间'),
+        el('p', { class: 'muted' }, '我是组长，发起一次时间收集'),
+        el('div', { class: 'field' },
+          el('label', {}, '小组名称'),
+          el('input', { id: 'new-group', class: 'input', placeholder: '例如：BRM小组' }),
+        ),
+        el('div', { class: 'row' },
+          el('div', { class: 'field' },
+            el('label', {}, '开始日期'),
+            el('input', { type: 'date', id: 'new-start', class: 'input', value: toISO(new Date()) }),
+          ),
+          el('div', { class: 'field' },
+            el('label', {}, '结束日期'),
+            el('input', { type: 'date', id: 'new-end', class: 'input', value: toISO(new Date(Date.now() + 6*86400000)) }),
+          ),
+        ),
+        el('div', { class: 'row' },
+          el('div', { class: 'field' },
+            el('label', {}, '每天起始'),
+            hourSelect('new-start-hour', 8, 0, 23),
+          ),
+          el('div', { class: 'field' },
+            el('label', {}, '每天结束'),
+            hourSelect('new-end-hour', 22, 1, 24),
+          ),
+          el('div', { class: 'field' },
+            el('label', {}, '总人数'),
+            el('input', { type: 'number', id: 'new-members', class: 'input', value: 5, min: 2, max: 20, style: { width: '80px' } }),
+          ),
+        ),
+        el('button', { class: 'btn primary lg', onclick: handleCreate }, '创建房间'),
+      ),
+      // JOIN
+      el('div', { class: 'action-card' },
+        el('div', { class: 'icon' }, '🔑'),
+        el('h2', {}, '加入房间'),
+        el('p', { class: 'muted' }, '我是组员，组长给了我房间码'),
+        el('div', { class: 'field' },
+          el('label', {}, '房间码（6 位字母数字）'),
+          el('input', {
+            id: 'join-code',
+            class: 'input code-input',
+            placeholder: 'XK3M9P',
+            maxlength: 6,
+            oninput: e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); },
+          }),
+        ),
+        el('div', { class: 'field' },
+          el('label', {}, '你的名字'),
+          el('input', { id: 'join-name', class: 'input', placeholder: '例如：张三', value: localStorage.getItem(KEY_NAME) || '' }),
+        ),
+        el('button', { class: 'btn primary lg', onclick: handleJoin }, '加入'),
+      ),
+    ),
+    el('div', { class: 'footer-link' },
+    ),
+  ));
+}
+
+function buildNameInput() {
+  const input = el('input', {
+    id: 'my-name-input',
+    class: 'input',
+    value: state.memberName,
+    placeholder: '输入名字开始填写',
+    style: { maxWidth: '240px' },
+    autocomplete: 'off',
+  });
+  let composing = false;
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', e => {
+    composing = false;
+    applyNameChange(e.target.value);
+  });
+  input.addEventListener('input', e => {
+    if (composing) return;
+    applyNameChange(e.target.value);
+  });
+  input.addEventListener('blur', e => applyNameChange(e.target.value));
+  return input;
+}
+
+function applyNameChange(val) {
+  const trimmed = val.trim();
+  if (trimmed === state.memberName) return;
+  state.memberName = trimmed;
+  localStorage.setItem(KEY_NAME, trimmed);
+  scheduleSave();
+}
+
+function hourSelect(id, def, min, max) {
+  const sel = el('select', { id, class: 'select' });
+  for (let h = min; h <= max; h++) {
+    const o = document.createElement('option');
+    o.value = h;
+    o.textContent = fmtHour(h);
+    if (h === def) o.selected = true;
+    sel.appendChild(o);
+  }
+  return sel;
+}
+
+async function handleCreate() {
+  const name = $('new-group').value.trim();
+  const startDate = $('new-start').value;
+  const endDate = $('new-end').value;
+  const startHour = parseInt($('new-start-hour').value);
+  const endHour = parseInt($('new-end-hour').value);
+  const members = parseInt($('new-members').value);
+  if (!name) return alert('请填写小组名称');
+  if (!startDate || !endDate) return alert('请选择日期范围');
+  if (endHour <= startHour) return alert('每天结束需晚于起始');
+  try {
+    const code = await createRoom({ groupName: name, startDate, endDate, startHour, endHour, expectedMembers: members });
+    state.roomCode = code;
+    state.isCreator = true;
+    localStorage.setItem(KEY_LAST_ROOM, code);
+    state.screen = 'room';
+    listenRoom(code);
+    render();
+    setTimeout(() => toast(`房间已创建：${code}`), 100);
+  } catch (e) {
+    alert('创建失败：' + e.message);
+  }
+}
+
+async function handleJoin() {
+  const code = $('join-code').value.trim().toUpperCase();
+  const name = $('join-name').value.trim();
+  if (code.length !== 6) return alert('房间码必须是 6 位');
+  if (!name) return alert('请填写你的名字');
+  try {
+    await joinRoom(code);
+    state.roomCode = code;
+    state.memberName = name;
+    state.isCreator = false;
+    localStorage.setItem(KEY_LAST_ROOM, code);
+    localStorage.setItem(KEY_NAME, name);
+    state.screen = 'room';
+    listenRoom(code);
+    // immediately register myself with name (no slots yet)
+    setTimeout(saveMyData, 300);
+    render();
+  } catch (e) {
+    alert('加入失败：' + e.message);
+  }
+}
+
+function renderRoom() {
+  const root = $('app');
+  root.innerHTML = '';
+  if (!state.config) {
+    root.appendChild(el('div', { class: 'centered-page' },
+      el('div', { class: 'empty' },
+        el('div', { class: 'emoji' }, '⏳'),
+        el('div', {}, '加载中...'),
+      ),
+    ));
+    return;
+  }
+
+  const memberCount = Object.keys(state.members).length;
+  const expected = state.config.expectedMembers || memberCount;
+
+  root.appendChild(el('div', { class: 'page' },
+    // topbar
+    el('div', { class: 'topbar' },
+      el('div', { class: 'topbar-left' },
+        el('div', { class: 'logo' }, '🗓️'),
+        el('div', {},
+          el('div', { class: 'group-name' }, state.config.groupName || '未命名小组'),
+          el('div', { class: 'group-meta' },
+            `${fmtDate(state.config.startDate)}–${fmtDate(state.config.endDate)} · ${fmtHour(state.config.startHour)}–${fmtHour(state.config.endHour)}`,
+          ),
+        ),
+      ),
+      el('div', { class: 'topbar-center' },
+        el('span', { class: 'label' }, '房间码'),
+        el('span', { class: 'room-code' }, state.roomCode),
+        el('button', { class: 'btn ghost', onclick: copyCode, title: '复制' }, '📋'),
+      ),
+      el('div', { class: 'topbar-right' },
+        el('span', { id: 'sync-pill', class: 'sync-pill' + (state.syncPaused ? ' paused' : '') },
+          el('span', { class: 'dot' }),
+          state.syncPaused ? ' 同步已暂停' : ' 实时同步',
+        ),
+        el('button', {
+          id: 'sync-toggle',
+          class: 'btn secondary',
+          onclick: () => state.syncPaused ? resumeSync() : pauseSync(),
+          title: state.syncPaused ? '点此恢复同步' : '点此暂停同步',
+        }, state.syncPaused ? '▶ 恢复同步' : '⏸ 暂停同步'),
+        el('button', { class: 'btn primary', onclick: copyShareLink, title: '复制邀请链接发给组员' }, '🔗 邀请组员'),
+        state.isCreator
+          ? el('button', { class: 'btn ghost danger', onclick: deleteRoom, title: '解散房间' }, '🗑️解散房间')
+          : null,
+        el('button', { class: 'btn ghost', onclick: leaveRoom, title: '离开房间' }, '👋退出'),
+      ),
+    ),
+
+    // members
+    el('div', { id: 'members-bar', class: 'members-bar' },
+      el('span', { class: 'badge' }, `${memberCount} / ${expected} 人已加入`),
+      ...Object.entries(state.members).map(([id, m]) =>
+        el('span', { class: 'member-chip' + (id === state.memberId ? ' me' : '') },
+          el('span', { class: 'dot' }),
+          m.name + (id === state.memberId ? ' (我)' : ''),
+        ),
+      ),
+    ),
+
+    // sections
+    el('div', { class: 'section-grid' },
+      // MY AVAILABILITY
+      el('div', { class: 'card' },
+        el('div', { class: 'section-head' },
+          el('h2', {}, el('span', { class: 'section-num' }, '1'), '我的空闲时间'),
+        ),
+        el('div', { class: 'field', style: { marginBottom: '14px' } },
+          el('label', {}, '你的名字'),
+          buildNameInput(),
+        ),
+        el('div', { class: 'muted', style: { marginBottom: '12px' } },
+          '先输入姓名，再点击或拖拽选择有空的时段（绿色 = 有空），自动同步到所有人。',
+        ),
+        el('div', { class: 'grid-wrap', id: 'fill-grid' }),
+        el('div', { style: { marginTop: '12px', display: 'flex', gap: '8px' } },
+          el('button', { class: 'btn secondary', onclick: clearMine }, '清空我的'),
+          el('button', { class: 'btn ghost', onclick: deleteMyData }, '从房间移除我'),
+        ),
+      ),
+
+      // OVERLAP HEATMAP
+      el('div', { class: 'card' },
+        el('div', { class: 'section-head' },
+          el('h2', {}, el('span', { class: 'section-num' }, '2'), '全员重叠'),
+          el('span', { class: 'muted' }, `颜色越深 = 越多人有空`),
+        ),
+        el('div', { class: 'grid-wrap', id: 'view-grid' }),
+        el('div', { class: 'legend', id: 'legend' }),
+      ),
+    ),
+
+    // SUMMARY
+    el('div', { id: 'summary-wrap' }),
+  ));
+
+  renderFillGrid();
+  renderViewGrid();
+  renderSummary();
+}
+
+async function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function showCopyFallback(text, title = '请手动复制') {
+  const bg = el('div', { class: 'modal-bg' });
+  const ta = el('textarea', {
+    class: 'textarea',
+    rows: 12,
+    readonly: 'true',
+    style: { width: '100%', marginBottom: '14px', fontSize: '13px' },
+  });
+  ta.value = text;
+  const modal = el('div', { class: 'modal' },
+    el('h3', {}, title),
+    el('p', { class: 'muted', style: { marginBottom: '10px', fontSize: '13px' } },
+      '当前环境无法自动复制，请手动选中下方文字后按 ⌘+C 复制：'),
+    ta,
+    el('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: '8px' } },
+      el('button', { class: 'btn primary', onclick: () => bg.remove() }, '关闭'),
+    ),
+  );
+  bg.appendChild(modal);
+  document.body.appendChild(bg);
+  setTimeout(() => { ta.focus(); ta.select(); }, 50);
+}
+
+async function copyCode() {
+  const ok = await copyToClipboard(state.roomCode);
+  if (ok) toast('房间码已复制 ✓');
+  else showCopyFallback(state.roomCode, '房间码');
+}
+
+function clearMine() {
+  if (!confirm('清空你已选的所有时段？')) return;
+  state.mySlots.clear();
+  saveMyData();
+  renderFillGrid();
+}
+
+async function deleteMyData() {
+  if (!confirm('从房间移除你的所有数据？')) return;
+  await remove(ref(db, `rooms/${state.roomCode}/members/${state.memberId}`));
+  state.mySlots = new Set();
+  toast('已移除');
+}
+
+function renderFillGrid() {
+  const wrap = $('fill-grid');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const dates = getDates(state.config.startDate, state.config.endDate);
+  const hours = getHours(state.config.startHour, state.config.endHour);
+  const table = el('table', { class: 'timegrid' });
+  const thead = el('tr', {}, el('th'));
+  for (const d of dates) {
+    thead.appendChild(el('th', { class: 'date-label' + (isWeekend(d) ? ' weekend' : '') },
+      fmtDate(d), el('span', { class: 'weekday' }, fmtWeekday(d))));
+  }
+  table.appendChild(thead);
+  for (const h of hours) {
+    const tr = el('tr', {}, el('td', { class: 'hour-label' }, fmtHour(h)));
+    for (const d of dates) {
+      const k = slotKey(d, h);
+      const slot = el('div', { class: 'slot' + (state.mySlots.has(k) ? ' selected' : '') });
+      slot.dataset.key = k;
+      tr.appendChild(el('td', {}, slot));
+    }
+    table.appendChild(tr);
+  }
+  wrap.appendChild(table);
+
+  let dragging = false, mode = null;
+  table.addEventListener('mousedown', e => {
+    const cell = e.target.closest('.slot');
+    if (!cell) return;
+    if (!state.memberName) { alert('请先在上方填写你的名字'); return; }
+    e.preventDefault();
+    const k = cell.dataset.key;
+    mode = state.mySlots.has(k) ? 'remove' : 'add';
+    apply(cell);
+    dragging = true;
+  });
+  table.addEventListener('mouseover', e => {
+    if (!dragging) return;
+    const cell = e.target.closest('.slot');
+    if (cell) apply(cell);
+  });
+  // touch support
+  table.addEventListener('touchstart', e => {
+    const cell = e.target.closest('.slot');
+    if (!cell) return;
+    if (!state.memberName) { alert('请先在上方填写你的名字'); return; }
+    const k = cell.dataset.key;
+    mode = state.mySlots.has(k) ? 'remove' : 'add';
+    apply(cell);
+    dragging = true;
+  }, { passive: true });
+  table.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    const t = e.touches[0];
+    const target = document.elementFromPoint(t.clientX, t.clientY);
+    const cell = target && target.closest('.slot');
+    if (cell) apply(cell);
+  }, { passive: true });
+  const stop = () => { if (dragging) { dragging = false; scheduleSave(); } };
+  document.addEventListener('mouseup', stop, { once: false });
+  document.addEventListener('touchend', stop, { once: false });
+
+  function apply(cell) {
+    const k = cell.dataset.key;
+    if (mode === 'add') { state.mySlots.add(k); cell.classList.add('selected'); }
+    else { state.mySlots.delete(k); cell.classList.remove('selected'); }
+  }
+}
+
+function heatClass(count, expected) {
+  if (count === 0) return 'heat-0';
+  if (expected > 0 && count >= expected) return 'heat-full';
+  const ratio = expected > 0 ? count / expected : 0;
+  if (ratio < 0.25) return 'heat-1';
+  if (ratio < 0.5)  return 'heat-2';
+  if (ratio < 0.75) return 'heat-3';
+  if (ratio < 1)    return 'heat-4';
+  return 'heat-5';
+}
+
+function renderViewGrid() {
+  const wrap = $('view-grid');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const dates = getDates(state.config.startDate, state.config.endDate);
+  const hours = getHours(state.config.startHour, state.config.endHour);
+  const expected = state.config.expectedMembers || Object.keys(state.members).length;
+
+  const counts = new Map();
+  const whoBy = new Map();
+  for (const [, m] of Object.entries(state.members)) {
+    if (!m.slots) continue;
+    for (const k of Object.keys(m.slots)) {
+      counts.set(k, (counts.get(k) || 0) + 1);
+      if (!whoBy.has(k)) whoBy.set(k, []);
+      whoBy.get(k).push(m.name);
+    }
+  }
+
+  const table = el('table', { class: 'timegrid' });
+  const thead = el('tr', {}, el('th'));
+  for (const d of dates) {
+    thead.appendChild(el('th', { class: 'date-label' + (isWeekend(d) ? ' weekend' : '') },
+      fmtDate(d), el('span', { class: 'weekday' }, fmtWeekday(d))));
+  }
+  table.appendChild(thead);
+  for (const h of hours) {
+    const tr = el('tr', {}, el('td', { class: 'hour-label' }, fmtHour(h)));
+    for (const d of dates) {
+      const k = slotKey(d, h);
+      const c = counts.get(k) || 0;
+      const cell = el('div', { class: 'slot ' + heatClass(c, expected) }, c > 0 ? String(c) : '');
+      const who = whoBy.get(k) || [];
+      cell.title = `${fmtDate(d)} ${fmtWeekday(d)} ${fmtHour(h)}–${fmtHour(h + 1)}\n${c}/${expected} 人有空${who.length ? '：' + who.join('、') : ''}`;
+      tr.appendChild(el('td', {}, cell));
+    }
+    table.appendChild(tr);
+  }
+  wrap.appendChild(table);
+
+  const legend = $('legend');
+  if (legend) {
+    legend.innerHTML = '';
+    legend.appendChild(el('span', { html: `<span class="swatch heat-0"></span>无人` }));
+    legend.appendChild(el('span', { html: `<span class="swatch heat-2"></span>少数` }));
+    legend.appendChild(el('span', { html: `<span class="swatch heat-4"></span>过半` }));
+    legend.appendChild(el('span', { html: `<span class="swatch heat-5"></span>大多数` }));
+    legend.appendChild(el('span', { html: `<span class="swatch heat-full"></span>全员 (${expected}/${expected})` }));
+  }
+}
+
+function renderSummary() {
+  const wrap = $('summary-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const dates = getDates(state.config.startDate, state.config.endDate);
+  const hours = getHours(state.config.startHour, state.config.endHour);
+  const expected = state.config.expectedMembers || Object.keys(state.members).length;
+  const memberList = Object.values(state.members);
+
+  if (memberList.length === 0) return;
+
+  const counts = new Map();
+  for (const m of memberList) {
+    if (!m.slots) continue;
+    for (const k of Object.keys(m.slots)) counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  let maxC = 0;
+  for (const c of counts.values()) if (c > maxC) maxC = c;
+  if (maxC === 0) return;
+
+  const runs = [];
+  for (const d of dates) {
+    let run = null;
+    for (const h of hours) {
+      const c = counts.get(slotKey(d, h)) || 0;
+      if (c >= maxC) {
+        if (!run) run = { date: d, startHour: h, endHour: h + 1 };
+        else run.endHour = h + 1;
+      } else if (run) { runs.push(run); run = null; }
+    }
+    if (run) runs.push(run);
+  }
+  for (const r of runs) {
+    const names = [];
+    for (const m of memberList) {
+      let ok = true;
+      for (let h = r.startHour; h < r.endHour; h++) {
+        if (!m.slots || !m.slots[slotKey(r.date, h)]) { ok = false; break; }
+      }
+      if (ok) names.push(m.name);
+    }
+    r.who = names;
+    r.length = r.endHour - r.startHour;
+  }
+  runs.sort((a, b) => b.length - a.length);
+
+  const summary = el('div', { class: 'summary' });
+  const title = maxC >= expected
+    ? `🏆 全员都有空的时段（${maxC}/${expected}）`
+    : `⭐ 最多人有空的时段（${maxC}/${expected}）`;
+  summary.appendChild(el('h3', {}, title));
+  if (runs.length === 0) {
+    summary.appendChild(el('div', { class: 'empty' }, '暂无'));
+  } else {
+    for (const r of runs.slice(0, 8)) {
+      summary.appendChild(el('div', { class: 'summary-item' },
+        el('div', {},
+          el('span', { class: 'when' },
+            `${fmtDate(r.date)} ${fmtWeekday(r.date)} ${fmtHour(r.startHour)}–${fmtHour(r.endHour)}`),
+          el('span', { class: 'who' }, '　' + r.who.join('、')),
+        ),
+        el('span', { class: 'duration' }, r.length + ' 小时'),
+      ));
+    }
+  }
+  wrap.appendChild(summary);
+}
+
+// ---------- Share link ----------
+function readUrlParams() {
+  const hash = location.hash.replace(/^#/, '');
+  const params = new URLSearchParams(hash);
+  let cfgFromUrl = null, roomFromUrl = null;
+  if (params.has('cfg')) {
+    try { cfgFromUrl = JSON.parse(decodeURIComponent(escape(atob(params.get('cfg'))))); } catch (e) {}
+  }
+  if (params.has('room')) roomFromUrl = params.get('room').toUpperCase();
+  return { cfgFromUrl, roomFromUrl };
+}
+function getShareLink(includeRoom = true) {
+  let hash = '';
+  if (!EMBEDDED_FIREBASE_CONFIG) {
+    const cfgB64 = btoa(unescape(encodeURIComponent(JSON.stringify(state.firebaseConfig))));
+    hash = `cfg=${cfgB64}`;
+  }
+  if (includeRoom && state.roomCode) {
+    hash += (hash ? '&' : '') + `room=${state.roomCode}`;
+  }
+  return location.origin + location.pathname + (hash ? '#' + hash : '');
+}
+function buildInviteText() {
+  const link = getShareLink(true);
+  const cfg = state.config || {};
+  const dateRange = (cfg.startDate && cfg.endDate)
+    ? `${fmtDate(cfg.startDate)} ${fmtWeekday(cfg.startDate)} – ${fmtDate(cfg.endDate)} ${fmtWeekday(cfg.endDate)}`
+    : '';
+  const hourRange = `${fmtHour(cfg.startHour)} – ${fmtHour(cfg.endHour)}`;
+  return `📅 【${cfg.groupName || '小组时间'}】 时间收集
+
+🔗 点链接直接加入：
+${link}
+
+或访问网址后手动输入房间码： ${state.roomCode}
+
+📌 时间范围：${dateRange}，每天 ${hourRange}
+👥 共需 ${cfg.expectedMembers || '?'} 人参与
+
+—— 怎么用 ——
+① 输入你的名字
+② 网格上点击或拖拽，选出你"有空"的时段（绿色 = 有空）
+③ 数据实时同步，所有人改动秒级可见
+④ 顶部"全员重叠"自动找出大家都有空的时段，金色边框 = 全员可用 ✨`;
+}
+async function copyShareLink() {
+  const text = buildInviteText();
+  try {
+    const ok = await copyToClipboard(text);
+    if (ok) {
+      toast('邀请文案已复制 ✓ 直接粘贴到群里');
+      return;
+    }
+  } catch (e) {
+    console.error('复制失败:', e);
+  }
+  showCopyFallback(text, '邀请文案');
+}
+
+// ---------- Init ----------
+async function init() {
+  state.memberId = getMemberId();
+  state.memberName = localStorage.getItem(KEY_NAME) || '';
+
+  const { cfgFromUrl, roomFromUrl } = readUrlParams();
+  if (cfgFromUrl) {
+    state.firebaseConfig = cfgFromUrl;
+    localStorage.setItem(KEY_FB_CONFIG, JSON.stringify(cfgFromUrl));
+  } else {
+    const cfgRaw = localStorage.getItem(KEY_FB_CONFIG);
+    if (cfgRaw) {
+      try { state.firebaseConfig = JSON.parse(cfgRaw); } catch (e) {}
+    }
+  }
+
+  if (!state.firebaseConfig) {
+    state.screen = 'setup';
+    render();
+    return;
+  }
+
+  try { initFirebase(); }
+  catch (e) { state.screen = 'setup'; render(); return; }
+
+  state.screen = 'landing';
+
+  const targetRoom = roomFromUrl || localStorage.getItem(KEY_LAST_ROOM);
+  if (targetRoom) {
+    try {
+      await joinRoom(targetRoom);
+      state.roomCode = targetRoom;
+      state.screen = 'room';
+      localStorage.setItem(KEY_LAST_ROOM, targetRoom);
+      listenRoom(targetRoom);
+      // if member already has a name and isn't yet in members, register
+      if (state.memberName) setTimeout(saveMyData, 400);
+    } catch (e) {
+      // room missing — fall back to landing
+    }
+  }
+
+  // clean URL after consuming hash (hide config from address bar)
+  if (cfgFromUrl || roomFromUrl) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
